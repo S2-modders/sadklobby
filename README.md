@@ -1,5 +1,7 @@
 # sadklobby — the true SAdK lobby server
 
+**Looking to play? Join us in our [Discord Server](https://discord.gg/Gyn5tpeR83)!**
+
 A lobby server for the 2008 game **Die Siedler: Aufbruch der Kulturen** (*The Settlers: Rise of Cultures*,
 **SAdK**), whose official servers went offline around 2014. Unmodified game clients log in, meet in the 3D lobby
 village and host, join and finish matches. It comes with the mods its players need, among them `gamebridge`:
