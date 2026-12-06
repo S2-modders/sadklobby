@@ -32,5 +32,13 @@ needs.
   connections.
 - Ports are only editable with "Advanced configuration" ticked. The tool asks for admin rights: the game
   lives under Program Files, and without them Windows would silently redirect the writes elsewhere.
+- **Uninstall:** delete `bin\wsock32.dll` and `bin\wsock32_shim.ini` (the shim and its settings), and the folders
+  `mods\gamebridge`, `mods\assetshare` and `mods\billboards` (or the whole `mods` folder). The game then starts
+  without mods. The lobby server address stays in `LobbySettings.ini`; the game's original lobby servers are gone.
+- **Windows Defender** sometimes takes the unsigned shim or a mod for a threat (for example
+  "Trojan:Win32/Ravartar!rfn") and removes it. It is not one: the source is public. If it happens, restore the file
+  under Windows Security > Virus & threat protection > Protection history, and report it to Microsoft as a false
+  positive (https://www.microsoft.com/wdsi/filesubmission). Do not switch Defender off for it. The release
+  binaries are to be signed (`../README.md`, "Code signing policy").
 
 Build (Linux, mingw-w64): `make` (builds the shim and the mods first if needed) -> `SAdK-ServerConfig.exe`.

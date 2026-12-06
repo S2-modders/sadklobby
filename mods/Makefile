@@ -4,6 +4,7 @@
 #   make verify   checks every mod's patches against a DRM-free SADK.exe under Wine (SADK_EXE=<path>)
 #   make test     assetshare's archive format under Wine
 SADKMOD ?= ../sadkmod
+SADK_PRODUCT ?= sadklobby
 include $(SADKMOD)/mods.mk
 
 build/test_archive.exe: tests/test_archive.cpp assetshare/archive.cpp assetshare/archive.hpp
