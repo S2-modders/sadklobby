@@ -6,7 +6,7 @@
 #   release/LICENSE
 #   release/server/                 the Python server, WITHOUT the game's msgdefs.ini, + a quick guide
 # SADKMOD names the sadkmod checkout to build against (default: the submodule). Every binary carries the product name
-# sadklobby and one version, the date of this repository's last commit (README.md, "Code signing policy").
+# sadklobby and one version, the date of this repository's last commit (sadkmod's pch.mk).
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$REPO/release"

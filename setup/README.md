@@ -38,7 +38,6 @@ needs.
 - **Windows Defender** sometimes takes the unsigned shim or a mod for a threat (for example
   "Trojan:Win32/Ravartar!rfn") and removes it. It is not one: the source is public. If it happens, restore the file
   under Windows Security > Virus & threat protection > Protection history, and report it to Microsoft as a false
-  positive (https://www.microsoft.com/wdsi/filesubmission). Do not switch Defender off for it. The release
-  binaries are to be signed (`../README.md`, "Code signing policy").
+  positive (https://www.microsoft.com/wdsi/filesubmission). Do not switch Defender off for it.
 
 Build (Linux, mingw-w64): `make` (builds the shim and the mods first if needed) -> `SAdK-ServerConfig.exe`.

@@ -1,12 +1,5 @@
-# Builds the release (packaging/make_release.sh) on GitHub's runners and, for a release, has its binaries signed
-# through the SignPath Foundation (README.md, "Code signing policy"). SAdK-ServerConfig.exe embeds the mod loader and
-# the mods it installs, so signing takes two requests: first the mod loader and the mods (artifact "dlls"), then the
-# tool built around the signed ones (artifact "setup").
-#   Every push and pull request: the build. The artifact "release" is the whole release folder.
-#   A manual run (Actions > build > Run workflow) or a tag v*: also both signing requests, each of which an approver
-#   confirms in SignPath within an hour. "release" then holds the signed binaries.
-# Signing needs the repository variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN; without them the
-# signing jobs are skipped and "release" holds the unsigned build.
+# Builds the release (packaging/make_release.sh) on GitHub's runners for every push and pull request. The artifact
+# "release" is the whole release folder.
 name: build
 
 on:
@@ -18,14 +11,11 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     container: debian:trixie   # the toolchain the project is developed with (mingw-w64, GCC 14)
-    outputs:
-      dlls-artifact-id: ${{ steps.upload-dlls.outputs.artifact-id }}
     steps:
       - name: Toolchain
         run: |
@@ -38,123 +28,6 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           packaging/make_release.sh
-      - name: Collect the binaries to sign
-        run: |
-          mkdir -p dlls/bin
-          cp release/bin/wsock32.dll dlls/bin/
-          for m in gamebridge assetshare billboards; do mkdir -p dlls/mods/$m; cp release/mods/$m/mod.dll dlls/mods/$m/; done
-      - uses: actions/upload-artifact@v7
-        with:
-          name: release-unsigned
-          path: release/
-          if-no-files-found: error
-      - id: upload-dlls
-        uses: actions/upload-artifact@v7
-        with:
-          name: dlls
-          path: dlls/
-          if-no-files-found: error
-
-  sign-dlls:
-    needs: build
-    if: vars.SIGNPATH_ORGANIZATION_ID != '' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/'))
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: sadklobby
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: dlls
-          github-artifact-id: ${{ needs.build.outputs.dlls-artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dlls-signed
-          path: signed/
-          if-no-files-found: error
-
-  # SAdK-ServerConfig.exe around the signed binaries (the unsigned ones when nothing was signed): make SIGNED=<folder>.
-  setup:
-    needs: [build, sign-dlls]
-    if: always() && needs.build.result == 'success' && (needs.sign-dlls.result == 'success' || needs.sign-dlls.result == 'skipped')
-    runs-on: ubuntu-24.04
-    container: debian:trixie
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
-    steps:
-      - name: Toolchain
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git make python3 g++-mingw-w64-i686
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.sign-dlls.result == 'success' && 'dlls-signed' || 'dlls' }}
-          path: embed
-      - name: Build
-        run: |
-          git config --global --add safe.directory '*'
-          make -C setup SIGNED="$GITHUB_WORKSPACE/embed"
-          mkdir -p setup-out
-          cp setup/SAdK-ServerConfig.exe setup-out/
-      - id: upload
-        uses: actions/upload-artifact@v7
-        with:
-          name: setup
-          path: setup-out/
-          if-no-files-found: error
-
-  sign-setup:
-    needs: setup
-    if: vars.SIGNPATH_ORGANIZATION_ID != '' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/'))
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: sadklobby
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: setup
-          github-artifact-id: ${{ needs.setup.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-      - uses: actions/upload-artifact@v7
-        with:
-          name: setup-signed
-          path: signed/
-          if-no-files-found: error
-
-  # The release folder with the signed binaries put in (or the unsigned build as it is).
-  release:
-    needs: [build, sign-dlls, setup, sign-setup]
-    if: always() && needs.setup.result == 'success' && (needs.sign-setup.result == 'success' || needs.sign-setup.result == 'skipped')
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: release-unsigned
-          path: release
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.sign-dlls.result == 'success' && 'dlls-signed' || 'dlls' }}
-          path: embed
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.sign-setup.result == 'success' && 'setup-signed' || 'setup' }}
-          path: setup-out
-      - name: Assemble
-        run: |
-          cp embed/bin/wsock32.dll release/bin/
-          for m in gamebridge assetshare billboards; do cp embed/mods/$m/mod.dll release/mods/$m/; done
-          cp setup-out/SAdK-ServerConfig.exe release/
       - uses: actions/upload-artifact@v7
         with:
           name: release
