@@ -31,6 +31,7 @@ def _start(owners=None, relay=True):
     config.RENDEZVOUS_BIND = "127.0.0.1"
     config.ADVERTISED_IP = "127.0.0.1"
     config.RELAY_ENABLED = relay
+    config.RELAY_PORT_FIRST = 0
     owners = owners if owners is not None else {42: "127.0.0.1"}
     rendezvous.owner_ip = owners.get
     rendezvous.logged_in = lambda ip: ip == "127.0.0.1"
@@ -128,6 +129,22 @@ def test_without_the_relay_the_peers_still_meet():
         assert reply[6:] == ["-", "-"], reply
         assert rendezvous.relays() == []
     finally:
+        rendezvous.stop()
+
+
+def test_the_relay_takes_its_ports_from_its_range():
+    _start()
+    port = _free_udp_port()
+    config.RELAY_PORT_FIRST = config.RELAY_PORT_LAST = port
+    try:
+        host, first, second = _sock(), _sock(), _sock()
+        _ask(host, "SADKU1 HOST 42 -")
+        assert _ask(first, "SADKU1 MEET 42 m1 -").split()[6] == f"127.0.0.1:{port}"
+        host.recvfrom(2048)
+        # the range is one port: the next pair meets without a relay
+        assert _ask(second, "SADKU1 MEET 42 m2 -").split()[6:] == ["-", "-"]
+    finally:
+        config.RELAY_PORT_LAST = 7075 + config.RELAY_MAX_PAIRS - 1
         rendezvous.stop()
 
 

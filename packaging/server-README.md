@@ -52,6 +52,13 @@ Forward these **TCP** ports to the server machine (and allow them in its firewal
 | 7072 | host bridge: control and data |
 | 7073 | host bridge: joiners |
 
+and these **UDP** ports, for the remake's matches (`docs/rendezvous-protocol.md`):
+
+| Port | Role |
+|---|---|
+| 7074 | rendezvous: address echo and hole punching |
+| 7075–7138 | relay: one port per relayed pair of players (`RELAY_PORT_FIRST`, `RELAY_MAX_PAIRS` in `config.py`) |
+
 ## 6. Start it
 
 ```bash

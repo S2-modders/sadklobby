@@ -23,7 +23,8 @@ comma-separated list of `ip:port`, a side's own network addresses (two players b
 | a host's game socket, every few seconds while its room is open | `HOST <game id> <locals>` | `HOSTED <game id> <ip:port>`; nothing when the sender is not the game's owner |
 | a joiner's game socket | `MEET <game id> <nonce> <locals>` | to the joiner `PEER <game id> <nonce> <host's address> <host's locals> <relay> <token>`, to the host `PEER <game id> <nonce> <joiner's address> <joiner's locals> <relay> <token>`; or `REFUSED <game id> <nonce> login\|nohost` |
 
-`<relay>` is `ip:port` of a relay socket made for the pair, `-` when the relay is off (`SADK_RELAY=0`) or full.
+`<relay>` is `ip:port` of a relay socket made for the pair, `-` when the relay is off (`SADK_RELAY=0`) or full. Its port comes from
+`config.RELAY_PORT_FIRST`..`RELAY_PORT_LAST` (7075–7138, one per pair), so a server behind a router forwards UDP 7074–7138.
 
 **Who may use it.** A `HOST` counts only from the IP of the lobby connection that owns the game (`registry.games`); a `MEET` only
 from the IP of a logged-in lobby connection. A host's registration lasts 30 s without a new `HOST`.

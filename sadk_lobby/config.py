@@ -231,6 +231,10 @@ RENDEZVOUS_BIND = os.environ.get("SADK_RENDEZVOUS_BIND", "0.0.0.0")
 RELAY_ENABLED = os.environ.get("SADK_RELAY", "1") != "0"
 RELAY_MAX_PAIRS = 64          # relay sockets at once, the whole server
 RELAY_MAX_PAIRS_PER_GAME = 8  # per hosted game
+# The relay sockets' ports, one per pair (so RELAY_MAX_PAIRS of them): a server behind a router forwards UDP
+# RENDEZVOUS_PORT..RELAY_PORT_LAST to itself (7074-7138). 0 takes any free port (the tests).
+RELAY_PORT_FIRST = 7075
+RELAY_PORT_LAST = RELAY_PORT_FIRST + RELAY_MAX_PAIRS - 1
 RELAY_BYTES_PER_SECOND = 256 * 1024   # per pair, both ways together: a lockstep needs a few kB/s, a map transfer more
 RELAY_IDLE_SECONDS = 60       # a pair without traffic that long is closed
 REFEREE_PORT = 5481           # the RefereeServerConnection dials here (distinct from WORLD_PORT 5479)

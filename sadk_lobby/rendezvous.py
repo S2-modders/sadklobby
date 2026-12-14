@@ -148,13 +148,27 @@ def _allocate(game_id, host_ip, joiner_ip):
     with _lock:
         if len(_pairs) >= config.RELAY_MAX_PAIRS or sum(1 for p in _pairs.values() if p.game_id == game_id) >= config.RELAY_MAX_PAIRS_PER_GAME:
             return None, "-"
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.bind((config.RENDEZVOUS_BIND, 0))
+        sock = _bind_relay()
+        if sock is None:
+            return None, "-"
         sock.setblocking(False)
         token = secrets.token_hex(8)
         _pairs[sock] = Pair(sock, token, game_id, host_ip, joiner_ip)
         _selector.register(sock, selectors.EVENT_READ)
         return sock.getsockname()[1], token
+
+
+def _bind_relay():
+    """A socket on a free port of the relay's range (forwarded on the server's router), or None when every one is taken."""
+    first = config.RELAY_PORT_FIRST
+    for port in range(first, config.RELAY_PORT_LAST + 1) if first else [0]:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.bind((config.RENDEZVOUS_BIND, port))
+            return sock
+        except OSError:
+            sock.close()
+    return None
 
 
 def _relay(pair, data, src):
