@@ -224,6 +224,15 @@ AVATAR_SPAWN_DELAY = 2.0
 BRIDGE_PORT = 7072            # host bridge: shim control + data channels (bridge.py, docs/bridge-protocol.md)
 BRIDGE_RELAY_PORT = 7073      # host bridge: joiners, redirected here by their shim
 BRIDGE_VPORT_BASE = 40000     # a bridged game is advertised at ADVERTISED_IP : BRIDGE_VPORT_BASE + game id
+# The remake's UDP matches (rendezvous.py, docs/rendezvous-protocol.md): the address echo, the address exchange for hole
+# punching, and a relay per pair of players when punching fails. Lobby games only.
+RENDEZVOUS_PORT = 7074        # UDP
+RENDEZVOUS_BIND = os.environ.get("SADK_RENDEZVOUS_BIND", "0.0.0.0")
+RELAY_ENABLED = os.environ.get("SADK_RELAY", "1") != "0"
+RELAY_MAX_PAIRS = 64          # relay sockets at once, the whole server
+RELAY_MAX_PAIRS_PER_GAME = 8  # per hosted game
+RELAY_BYTES_PER_SECOND = 256 * 1024   # per pair, both ways together: a lockstep needs a few kB/s, a map transfer more
+RELAY_IDLE_SECONDS = 60       # a pair without traffic that long is closed
 REFEREE_PORT = 5481           # the RefereeServerConnection dials here (distinct from WORLD_PORT 5479)
 REF_SERVER_ID = 77            # the referee's server_id (unique; must resolve on the type-4 server list)
 # NOTE: the referee's ip:port is NOT pushed — the client ASKS for it with 221 RequestConnectionData
